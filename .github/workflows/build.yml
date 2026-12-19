@@ -1,0 +1,40 @@
+name: build
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar Zig (para o hook nativo)
+        shell: pwsh
+        run: |
+          $zigDir = Join-Path $env:RUNNER_TEMP 'zig'
+          New-Item -ItemType Directory -Force $zigDir | Out-Null
+          $zip = Join-Path $env:RUNNER_TEMP 'zig.zip'
+          Invoke-WebRequest -Uri 'https://ziglang.org/download/0.13.0/zig-windows-x86_64-0.13.0.zip' -OutFile $zip
+          Expand-Archive -LiteralPath $zip -DestinationPath $zigDir -Force
+          $zig = (Get-ChildItem $zigDir -Recurse -Filter zig.exe | Select-Object -First 1).FullName
+          "ZIG_PATH=$zig" | Out-File -FilePath $env:GITHUB_ENV -Append
+      - name: Build
+        shell: pwsh
+        run: ./scripts/build.ps1 -ZigPath "$env:ZIG_PATH"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vybora-pre3-port-win64
+          path: |
+            Vybora.exe
+            dist/Vybora.exe
+            dist/VyboraOverlay.exe
+            dist/VyboraHook.dll
+            scripts/run-rdna-pre3.ps1
+            scripts/install.ps1
+            Vybora.cmd
+            README.md
+            LICENSE

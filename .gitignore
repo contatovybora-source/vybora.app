@@ -1,0 +1,20 @@
+# build outputs and local runtime data
+bin/
+obj/
+*.pdb
+*.lib
+*.exp
+*.log
+results/
+vybora-setup.ini
+vybora-overlay.ini
+vybora-launcher.ini
+vybora-restart.flag
+pre3-frametimes.log
+__pycache__/
+*.user
+.vs/
+*.bak
+*.bak-*
+diagnostico/
+presets/
